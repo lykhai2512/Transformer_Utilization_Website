@@ -2,6 +2,8 @@ import json
 import re
 import unicodedata
 from pathlib import Path
+import pandas as pd
+
 
 # ============================================================
 # GLOBAL VARIABLE
@@ -109,34 +111,69 @@ def expand_teencode(text: str, dictionary: dict[str, str]) -> str:
 # PREPROCESS PIPELINE 
 # ============================================================
 
-def preprocess_text(text: str) -> str:
+def preprocess_text(text: str, teencode_dictionary: dict[str, str]) -> str:
     if not isinstance(text, str):
         raise TypeError(f"Expected str, got {type(text).__name__}")
-
-    teencode = load_teencode_dictionary(DEFAULT_TEENCODE_PATH)
 
     text = normalize_unicode(text)
     text = lowercase(text)
     text = normalize_emoji_spacing(text)
     text = collapse_repeated_characters(text)
-    text = expand_teencode(text, teencode)
+    text = expand_teencode(text, teencode_dictionary)
     text = normalize_whitespace(text)
 
     return text
 
 if __name__ == "__main__":
+    input_path = Path("../../data/raw/test.csv")
+    output_path = Path("../../data/cleaned/test.csv")
 
-    examples = [
-        "Em được làm fan cứng luôn rồi nè ❤️ reaction quá hay quá cute coi mấy giờ này quá hợp lí =]]]",
-        "CÔN ĐỒ CỤC SÚC VÔ NHÂN TÍNH ĐỀ NGHỊ VN. NHÀ NƯỚC VN BAN THƯỞNG.",
-        "M.n ơi cho mik hỏi cái này dc koooo ❤️❤️❤️",
-        "Đúng là bọn mắt híp lò xo thụt :)))",
-        "mik ko biet j het",
-    ]
+    # Load raw dataset
+    df = pd.read_csv(input_path)
 
-    for raw_text in examples:
-        processed = preprocess_text(raw_text)
+    if "free_text" not in df.columns:
+        raise ValueError(
+            f"Expected column 'free_text', "
+            f"but got: {list(df.columns)}"
+        )
 
-        print("=" * 80)
-        print("RAW      :", raw_text)
-        print("PROCESSED:", processed)
+    # Load fixed teen-code dictionary
+    teencode_dictionary = load_teencode_dictionary()
+
+    # Handle missing values before preprocessing
+    df["free_text"] = df["free_text"].fillna("").astype(str)
+
+    # Preprocess text
+    df["free_text"] = df["free_text"].apply(
+        lambda x: preprocess_text(
+            x,
+            teencode_dictionary=teencode_dictionary,
+        )
+    )
+
+    # Remove rows with empty text after preprocessing
+    before_drop = len(df)
+
+    df["free_text"] = df["free_text"].str.strip()
+
+    df = df[df["free_text"] != ""].copy()
+
+    removed = before_drop - len(df)
+
+    # Create output directory
+    output_path.parent.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    # Save cleaned dataset
+    df.to_csv(
+        output_path,
+        index=False,
+        encoding="utf-8-sig",
+    )
+
+    print(f"[DONE] Input   : {input_path}")
+    print(f"[DONE] Output  : {output_path}")
+    print(f"[DONE] Rows    : {len(df):,}")
+    print(f"[REMOVED] Empty texts: {removed:,}")
