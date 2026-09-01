@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViHSD Classifier - Vietnamese Hate Speech Detection</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🎯 ViHSD Classifier</h1>
+                <p class="subtitle">Vietnamese Hate Speech Detection using PhoBERT</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <div class="grid">
+                <!-- Left Column: Input -->
+                <section class="input-section">
+                    <h2>📝 Input Text</h2>
+                    <div class="input-group">
+                        <textarea 
+                            id="textInput" 
+                            class="text-input"
+                            placeholder="Nhập text tiếng Việt ở đây..."
+                            rows="8"
+                        ></textarea>
+                    </div>
+
+                    <!-- Button -->
+                    <button id="classifyBtn" class="btn btn-primary btn-large">
+                        🚀 Classify
+                    </button>
+
+                    <!-- Loading -->
+                    <div id="loading" class="loading hidden">
+                        <div class="spinner"></div>
+                        <p>Analyzing...</p>
+                    </div>
+
+                    <!-- Error -->
+                    <div id="error" class="alert alert-error hidden"></div>
+                </section>
+
+                <!-- Right Column: Examples -->
+                <section class="examples-section">
+                    <h2>📌 Examples</h2>
+                    <div class="examples">
+                        <button class="example-btn" data-text="Em được làm fan cứng luôn rồi ❤️" data-label="CLEAN">
+                            <span class="emoji">🟢</span>
+                            <div>
+                                <strong>CLEAN</strong>
+                                <small>Em được làm fan cứng luôn rồi ❤️</small>
+                            </div>
+                        </button>
+
+                        <button class="example-btn" data-text="Đậu văn cường giờ giống thằng sida hơn" data-label="OFFENSIVE">
+                            <span class="emoji">🟡</span>
+                            <div>
+                                <strong>OFFENSIVE</strong>
+                                <small>Đậu văn cường giờ giống thằng sida hơn</small>
+                            </div>
+                        </button>
+
+                        <button class="example-btn" data-text="Lũ côn đồ vô nhân tính" data-label="HATE">
+                            <span class="emoji">🔴</span>
+                            <div>
+                                <strong>HATE</strong>
+                                <small>Lũ côn đồ vô nhân tính</small>
+                            </div>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Divider -->
+            <hr class="divider">
+
+            <!-- Result Section -->
+            <section id="resultSection" class="result-section hidden">
+                <h2>📊 Result</h2>
+
+                <!-- Prediction Result -->
+                <div id="resultBox" class="result-box"></div>
+
+                <!-- Preprocessing Details -->
+                <details class="details">
+                    <summary class="summary">👀 Preprocessing Details</summary>
+                    <div class="details-content">
+                        <div class="preprocessing-item">
+                            <h4>Original Text:</h4>
+                            <p id="originalText" class="code-block"></p>
+                        </div>
+                        <div class="preprocessing-item">
+                            <h4>Preprocessed Text:</h4>
+                            <p id="preprocessedText" class="code-block"></p>
+                        </div>
+                    </div>
+                </details>
+
+                <!-- Probabilities -->
+                <details class="details">
+                    <summary class="summary">📈 Confidence Scores</summary>
+                    <div class="details-content">
+                        <div id="probabilitiesContainer"></div>
+                    </div>
+                </details>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>ViHSD Classifier | PhoBERT-based Hate Speech Detection</p>
+            <p class="small">Made with ❤️ | <a href="https://github.com" target="_blank">GitHub</a></p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
